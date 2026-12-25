@@ -1,0 +1,13 @@
+
+# Android 10 port
+ro.vndk.version=27
+ro.surface_flinger.primary_display_orientation=ORIENTATION_270
+ro.default.epdmode=3
+ro.boyue.brand=boyue-likebook
+ro.boyue.light=2
+ro.boyue.light.reverse=0
+ro.product.manufacturer=Boyue
+ro.product.brand=Boyue
+ro.product.model=Likebook-T80D
+ro.product.device=T80D
+ro.product.name=MARS

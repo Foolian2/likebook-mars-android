@@ -1,0 +1,63 @@
+[
+ {
+  "image": "vendor",
+  "path": "lib64/hw/hwcomposer.rk30board.so",
+  "why": "fixed 17 Hz timer instead of drmWaitVBlank (3 s timeout per frame on e-ink); honour every mode in sys.by.updatemode",
+  "sha256": "cb2b3d73513d98c3433cf214ffc2ca1ad57e6a6fa4d60d8eb66ef6850cfc237a",
+  "patched": "519348763256adf91e794654ef4e3ca693ef40bcce39cd31ca38678812478915",
+  "edits": [
+   [
+    208904,
+    "f503002a",
+    "6b730014"
+   ],
+   [
+    327088,
+    "c00300b41f30ff97ff7f01a9e8030032e90300326a4a40f909101f33e1230091e9230129400140b98a39ff971f100031a0f8ff54",
+    "1e000014f503002abf020071b7c29c1a0d010054bf060071c0000054bf3a007180000054080100f008710691155500298d8cff17"
+   ]
+  ]
+ },
+ {
+  "image": "system",
+  "path": "lib64/libhwui.so",
+  "why": "log GL errors instead of aborting (old PowerVR driver raises GL_INVALID_ENUM)",
+  "sha256": "3e46e89e8b05040bff21cddbefc06ca3d4449a55cafe710dae2f10f380c073f0",
+  "patched": "056642d21d9436fa36687857adcefff5968d489c5b624df9079ca70a15577744",
+  "edits": [
+   [
+    2933272,
+    "a0020037",
+    "1f2003d5"
+   ]
+  ]
+ },
+ {
+  "image": "system",
+  "path": "lib/libhwui.so",
+  "why": "same, 32-bit",
+  "sha256": "765a6d47a9093b95ac25ee4f81a97df807210703d72d450a9b12b8dd47399709",
+  "patched": "4143c6200f1bc803d11147e6e4c3d574b0aa9b1b1e35f60a0b917283faa27c7e",
+  "edits": [
+   [
+    2011814,
+    "d0b9",
+    "00bf"
+   ]
+  ]
+ },
+ {
+  "image": "stock-system",
+  "path": "lib64/android.hardware.graphics.composer@2.1.so",
+  "why": "move Boyue's extra setRefreshMode call from code 20 to 24 so AOSP codes 20-23 match; installed to vendor/lib64",
+  "sha256": "cfe373759e6f256b961f2bf3c732a8ea22afd96ac73897296e22fb235e6511ea",
+  "patched": "b28266c1ebff72623805086998bc1cd0cd00dd21cce0f0db217ee1fd8c4ab5d0",
+  "edits": [
+   [
+    262444,
+    "bc62ffffe462ffff0c63ffff3463ffff5c63",
+    "e462ffff0c63ffff3463ffff5c63ffffbc62"
+   ]
+  ]
+ }
+]

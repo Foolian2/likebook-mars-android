@@ -1,0 +1,15 @@
+# Never commit firmware, images, apps, keys or backups
+out/
+tools/
+keys/
+*.img
+*.raw
+*.xz
+*.apk
+*.jar
+*.so
+*.pk8
+*.pem
+*adbkey*
+*.log
+__pycache__/

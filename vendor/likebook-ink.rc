@@ -1,0 +1,3 @@
+# Warm front light: InkControl sets sys.by.warmlight (0-255), init applies it.
+on property:sys.by.warmlight=*
+    write /sys/class/backlight/rk28_bl_warm/brightness ${sys.by.warmlight}

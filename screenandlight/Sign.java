@@ -1,0 +1,4 @@
+import com.android.apksig.ApkSigner; import java.io.*; import java.nio.file.*; import java.security.*; import java.security.cert.*; import java.security.spec.*; import java.util.*;
+public class Sign { public static void main(String[] a) throws Exception { // key.pk8 cert.pem in.apk out.apk
+  PrivateKey k = KeyFactory.getInstance("RSA").generatePrivate(new PKCS8EncodedKeySpec(Files.readAllBytes(Paths.get(a[0])))); X509Certificate c; try (InputStream i = new FileInputStream(a[1])) { c = (X509Certificate) CertificateFactory.getInstance("X.509").generateCertificate(i); }
+  new ApkSigner.Builder(Collections.singletonList(new ApkSigner.SignerConfig.Builder("platform", k, Collections.singletonList(c)).build())).setInputApk(new File(a[2])).setOutputApk(new File(a[3])).setMinSdkVersion(26).build().sign(); System.out.println("signed " + a[3]); } }
