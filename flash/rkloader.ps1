@@ -2,7 +2,7 @@
 # screen calibration (wbf), and reads everything back. Called by flash.ps1.
 param([ValidateSet('check','write','reset')][string]$Mode='check', [string]$PartList='', [string]$Dir=(Join-Path $PSScriptRoot '..\out'))
 $Parts = @($PartList.Split(',') | Where-Object { $_ })
-$map = @{ misc=@(0x8000,0x2000); resource=@(0xA000,0x8000); boot=@(0x22000,0x10000); system=@(0x18C000,0x400000); vendor=@(0x594000,0x100000) }
+$map = @{ misc=@(0x8000,0x2000); resource=@(0xA000,0x8000); boot=@(0x22000,0x10000); system=@(0x18C000,0x400000); vendor=@(0x594000,0x100000); data=@(0x796400,0x2000) }  # data: only its first 4 MB, to blank it
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
 using System; using System.IO; using System.Runtime.InteropServices; using Microsoft.Win32.SafeHandles;

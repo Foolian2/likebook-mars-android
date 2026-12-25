@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Firmware helpers for the Likebook Mars Android 10 port. Standard library only.
-  fw.py unpack <update.img> <outdir>          extract the partitions we need from Boyue's RKFW package
+  fw.py unpack <update.img> <outdir> [names]  extract the partitions we need from Boyue's RKFW package
   fw.py unsparse <in.img> <out.raw>           Android sparse image -> raw
   fw.py patch <patches.json> <path> <in> <out>  apply one checked patch
   fw.py boot <boot.img> <resource.img> <outdir> [adbkey.pub]   dm-verity off, optional adb key"""
@@ -12,14 +12,14 @@ def sha(p):
     with open(p, 'rb') as f:
         for b in iter(lambda: f.read(1 << 22), b''): h.update(b)
     return h.hexdigest()
-def unpack(src, out):
+def unpack(src, out, *names):
     if sha(src) != STOCK: sys.exit('This is not the tested firmware (T80D 8.1 update-10456.img). Stopping.')
     with open(src, 'rb') as f:
         h = f.read(0x66); base = struct.unpack('<I', h[0x21:0x25])[0] if h[:4] == b'RKFW' else 0
         f.seek(base); a = f.read(2048); assert a[:4] == b'RKAF'
         for i in range(struct.unpack('<I', a[0x88:0x8c])[0]):
             e = a[0x8c + i * 112:0x8c + (i + 1) * 112]; name = e[:32].split(b'\0')[0].decode(); _, pos, _, _, left = struct.unpack('<5I', e[92:112])
-            if name not in NEED: continue
+            if name not in (names or NEED): continue
             f.seek(base + pos); print('unpack', name, left)
             with open(os.path.join(out, name + '.img'), 'wb') as o:
                 while left: b = f.read(min(left, 1 << 22)); assert b; o.write(b); left -= len(b)

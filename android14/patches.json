@@ -1,0 +1,54 @@
+[
+ {
+  "path": "lib64/libhwui.so",
+  "why": "log harmless GL errors from the old PowerVR driver instead of stopping the app",
+  "sha256": "c892341dce55d4a22dd441bdff9b5904bb2c10af000218c9c09b46219f02e6dd",
+  "patched": "cd7072c08b3d6b1af06c2c3fc40dd7f391981d3a8af083e931ccd677fc7850c0",
+  "edits": [
+   [
+    2771056,
+    "20",
+    "00"
+   ]
+  ]
+ },
+ {
+  "path": "lib/libhwui.so",
+  "why": "same, 32-bit",
+  "sha256": "5db68348712d68ea060b3cf864b10dae5666570db9546cfe4ec4bd02af5a7b40",
+  "patched": "8f414df8c2dda25a7251032acc168158365785dc193829b48a06b89f8eddac24",
+  "edits": [
+   [
+    1189862,
+    "01",
+    "00"
+   ]
+  ]
+ },
+ {
+  "path": "bin/healthd",
+  "why": "register the battery service under the name \"default\", which Android 14 asks for",
+  "sha256": "f970e05065a96882d613559d5bfb6be6f6c7bc53da969fea8e9d2401c0402d0e",
+  "patched": "459f878ead0e279f139fd2b58308b95109f4736b41d91bf14fa92d0654ae77e1",
+  "edits": [
+   [
+    29769,
+    "b012",
+    "ac25"
+   ]
+  ]
+ },
+ {
+  "path": "lib64/hw/android.hardware.graphics.composer@2.1-impl.so",
+  "why": "presentOrValidate reported success for frames that were never prepared, so nothing reached the panel; always prepare",
+  "sha256": "b7f151fb8f2abd0afdd562e7c30478fc31ba1cdfaf6b7426570e16285ea198e8",
+  "patched": "5f5128504c4ee4744d5a42a447c721deaf3311551791ac12ac37693938111228",
+  "edits": [
+   [
+    87860,
+    "00013fd6",
+    "a0008052"
+   ]
+  ]
+ }
+]

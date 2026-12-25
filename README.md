@@ -1,12 +1,19 @@
-# Android 10 for the Boyue Likebook Mars (T80D)
+# Android 10 and 14 for the Boyue Likebook Mars (T80D)
 
-Scripts that turn Boyue's official Android 8.1 firmware and a generic LineageOS 17.1 image into a working Android 10 system for the Likebook Mars (RK3368, 7.8" e-ink).
+Scripts that turn Boyue's official Android 8.1 firmware and generic LineageOS images into a working newer Android for the Likebook Mars (RK3368, 7.8" e-ink, 2 GB RAM).
+
+| | Security updates until | Data encrypted | Start time |
+|---|---|---|---|
+| Android 10 (LineageOS 17.1) | August 2021 | yes | not measured |
+| **Android 14** (LineageOS 21) | December 2026 | **no** | about 70 seconds |
+
+Android 14 is built on top of the Android 10 images. Follow this page up to and including **Build**, then go to [`android14/README.md`](android14/README.md). You don't have to install Android 10 first.
 
 This repository contains no firmware. You download the official files yourself, and the scripts apply small, checksum-verified patches.
 
 > **Warning.** The first install erases the reader. A mistake can leave it unable to start. It was tested on one device. You do this at your own risk.
 
-## What works
+## What works on Android 10
 
 Tested on one T80D:
 
@@ -74,7 +81,7 @@ adb shell "echo 'webview --disable-gpu-rasterization' > /data/local/tmp/webview-
 
 The last line is for the newer web engine: the old graphics chip sometimes garbles parts of a page, so text is drawn by the processor instead.
 
-Then edit the quick settings and add **Warm light**, **Refresh mode** and **Refresh screen**. [inkOS](https://github.com/gezimos/inkOS) is a good home screen for e-ink. [Librera](https://github.com/foobnix/LibreraReader) has a bookshelf with covers and opens books; choose the "Paged" reading mode. [Readest](https://github.com/readest/readest) opens and turns pages with the newer web engine below, and shows a broken layout without it.
+Then edit the quick settings and add **Warm light**, **Refresh mode** and **Refresh screen**. [inkOS](https://github.com/gezimos/inkOS) is a good home screen for e-ink. [Readest](https://github.com/readest/readest) opens and turns pages with the newer web engine below, and shows a broken layout without it.
 
 To update later without losing data, use `.\flash\flash.ps1 -Parts vendor` (or `system`, `boot`, `resource`).
 
@@ -89,7 +96,7 @@ To update later without losing data, use `.\flash\flash.ps1 -Parts vendor` (or `
 | `boot`, `resource` | dm-verity rejects a modified system | Remove the `verify` flag from the device tree |
 | `vendor` | Android 10 needs the library version, screen rotation and device name | Add properties, a warm light rule and the ScreenAndLight app |
 
-Every binary change is listed in [`scripts/patches.json`](scripts/patches.json).
+Every binary change is listed in [`scripts/patches.json`](scripts/patches.json), and for Android 14 in [`android14/patches.json`](android14/patches.json).
 
 Reading apps can request a full refresh by sending the broadcast `org.likebook.ink.FULL_REFRESH` to `org.likebook.ink` just before drawing a page.
 
