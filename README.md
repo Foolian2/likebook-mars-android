@@ -69,9 +69,12 @@ adb install out\koreader-likebook.apk
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
+adb shell "echo 'webview --disable-gpu-rasterization' > /data/local/tmp/webview-command-line"
 ```
 
-Then edit the quick settings and add **Warm light**, **Refresh mode** and **Refresh screen**. [inkOS](https://github.com/gezimos/inkOS) is a good home screen for e-ink. [Librera](https://github.com/foobnix/LibreraReader) installs and shows a bookshelf with covers, but reading in it is not tested yet. [Readest](https://github.com/readest/readest) opens and turns pages with the newer web engine below, and shows a broken layout without it.
+The last line is for the newer web engine: the old graphics chip sometimes garbles parts of a page, so text is drawn by the processor instead.
+
+Then edit the quick settings and add **Warm light**, **Refresh mode** and **Refresh screen**. [inkOS](https://github.com/gezimos/inkOS) is a good home screen for e-ink. [Librera](https://github.com/foobnix/LibreraReader) has a bookshelf with covers and opens books; choose the "Paged" reading mode. [Readest](https://github.com/readest/readest) opens and turns pages with the newer web engine below, and shows a broken layout without it.
 
 To update later without losing data, use `.\flash\flash.ps1 -Parts vendor` (or `system`, `boot`, `resource`).
 
