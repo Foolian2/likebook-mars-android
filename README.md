@@ -20,7 +20,7 @@ Not tested: Bluetooth connections, sound, SD card, battery life. Not ported: Boy
 ## Before you start: security
 
 - The generic LineageOS image is signed with Android's **public test key**, and so is `ScreenAndLight.apk`. Any app signed with that key can get system rights, so only install apps you trust.
-- The security updates end in August 2021.
+- The Android security updates end in August 2021. Only the web engine is newer.
 - Startup verification (dm-verity) is turned off, because the system is modified.
 - If you pass your adb key to `build.sh`, that PC can control the reader without asking. Never share images built that way.
 
@@ -43,8 +43,10 @@ Not tested: Bluetooth connections, sound, SD card, battery life. Not ported: Boy
 ./fetch-tools.sh
 ./screenandlight/build.sh
 ./koreader/build.sh
-sudo ./build.sh update-10456.img lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz out/ScreenAndLight.apk ~/.android/adbkey.pub
+sudo WEBVIEW=tools/webview.apk ./build.sh update-10456.img lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz out/ScreenAndLight.apk ~/.android/adbkey.pub
 ```
+
+`WEBVIEW` is optional. It replaces the 2021 web engine (91) with LineageOS's build of version 159 from December 2026, which Readest and other web-based apps need. To renew it later, change the checksum, size and folder name in `fetch-tools.sh` and `build.sh`.
 
 The last argument is optional but recommended: it turns on USB debugging for your PC from the first start, so you can still find the cause if the screen doesn't work. On Windows the key is `%USERPROFILE%\.android\adbkey.pub`.
 
@@ -69,7 +71,7 @@ adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 ```
 
-Then edit the quick settings and add **Warm light**, **Refresh mode** and **Refresh screen**. [inkOS](https://github.com/gezimos/inkOS) is a good home screen for e-ink. [Librera](https://github.com/foobnix/LibreraReader) installs and shows a bookshelf with covers, but reading in it is not tested yet. Readest does not: it needs a newer Android System WebView than the one in this image (91).
+Then edit the quick settings and add **Warm light**, **Refresh mode** and **Refresh screen**. [inkOS](https://github.com/gezimos/inkOS) is a good home screen for e-ink. [Librera](https://github.com/foobnix/LibreraReader) installs and shows a bookshelf with covers, but reading in it is not tested yet. [Readest](https://github.com/readest/readest) opens and turns pages with the newer web engine below, and shows a broken layout without it.
 
 To update later without losing data, use `.\flash\flash.ps1 -Parts vendor` (or `system`, `boot`, `resource`).
 

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Builds system, vendor, boot, resource and misc images. Run as root on Linux or WSL (it loop-mounts images).
 # Usage: sudo ./build.sh <update-10456.img> <lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz> <ScreenAndLight.apk> [adbkey.pub]
+# Set WEBVIEW=tools/webview.apk to replace the 2021 web engine with the one fetch-tools.sh downloads.
 set -euo pipefail
-[ $# -ge 3 ] || { sed -n 2,3p "$0"; exit 1; }; [ "$(id -u)" = 0 ] || { echo 'Please run as root.'; exit 1; }
+[ $# -ge 3 ] || { sed -n 2,4p "$0"; exit 1; }; [ "$(id -u)" = 0 ] || { echo 'Please run as root.'; exit 1; }
 for t in python3 xz e2fsck resize2fs setfattr getfattr; do command -v $t >/dev/null || { echo "Missing tool: $t"; exit 1; }; done
-FW=$(realpath "$1"); GSI=$(realpath "$2"); APK=$(realpath "$3"); KEY=${4:+$(realpath "$4")}; H=$(cd "$(dirname "$0")" && pwd); OUT=${OUT:-$H/out}; mkdir -p "$OUT"
+FW=$(realpath "$1"); GSI=$(realpath "$2"); APK=$(realpath "$3"); KEY=${4:+$(realpath "$4")}; WV=${WEBVIEW:+$(realpath "$WEBVIEW")}; H=$(cd "$(dirname "$0")" && pwd); OUT=${OUT:-$H/out}; mkdir -p "$OUT"
 W=$(mktemp -d "${WORK:-/var/tmp}/likebook.XXXX"); cleanup(){ for m in sys ven stock; do mountpoint -q "$W/$m" && umount "$W/$m"; done; rm -rf "$W"; }; trap cleanup EXIT
 fw(){ python3 -I "$H/scripts/fw.py" "$@"; }; P="$H/scripts/patches.json"; mkdir "$W"/{fw,sys,ven,stock}
 echo "636a5d7aed365d909abb00f02aff3fc4c547d98cd338e1781118756b08b550ac  $GSI" | sha256sum -c - >/dev/null || { echo 'Wrong LineageOS file.'; exit 1; }
@@ -17,6 +18,10 @@ inplace(){ local c; c=$(getfattr --absolute-names --only-values -n security.seli
 fix(){ fw patch "$P" "$2" "$1/$2" "$W/p"; inplace "$W/p" "$1/$2"; }
 echo '== system'; fix "$W/sys" lib64/libhwui.so; fix "$W/sys" lib/libhwui.so
 for f in build.prop etc/prop.default; do sed 's/^ro.adb.secure=0/ro.adb.secure=1/' "$W/sys/$f" > "$W/p"; inplace "$W/p" "$W/sys/$f"; done   # ask before trusting a PC
+if [ -n "$WV" ]; then   # newer web engine; a new folder name, because Android caches app details by path
+  echo "8085dc8b3504bb739e11637c634d9a7a05e2d74ce8468cee28d73bb21f858e7c  $WV" | sha256sum -c - >/dev/null || { echo 'Wrong webview.apk.'; exit 1; }
+  rm -r "$W/sys/product/app/webview"; D="$W/sys/product/app/webview-159"; mkdir "$D"; cp "$WV" "$D/webview.apk"; chown -R 0:0 "$D"; chmod 755 "$D"; chmod 644 "$D/webview.apk"; label system_file "$D"; label system_file "$D/webview.apk"
+fi
 echo '== vendor'; fix "$W/ven" lib64/hw/hwcomposer.rk30board.so
 L=lib64/android.hardware.graphics.composer@2.1.so; fw patch "$P" $L "$W/stock/$L" "$W/ven/$L"; chown 0:0 "$W/ven/$L"; chmod 644 "$W/ven/$L"; label vendor_file "$W/ven/$L"
 if [ -n "$KEY" ]; then sed 's/^persist.sys.usb.config=.*/persist.sys.usb.config=adb/' "$W/ven/build.prop" > "$W/p"; inplace "$W/p" "$W/ven/build.prop"; fi
