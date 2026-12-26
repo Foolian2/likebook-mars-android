@@ -13,7 +13,11 @@ LineageOS 21 (Android 14, security updates of December 2026) on the reader's ori
 
 Tested on one T80D: starting, screen, touch, white and warm light, sleep and wake, Wi-Fi, KOReader, Readest (web engine 159), files, browser. Bluetooth switches on, and Android sees the speaker.
 
-Not tested: Bluetooth connections, SD card, long battery life, going back to Android 10 from here.
+With SELinux blocking on, the reader ran for two hours without the start-up watchdog stepping in, and full refresh requests still reached the display setting.
+
+Not tested: deep sleep and battery life away from a charger, Bluetooth connections, SD card, going back to Android 10 from here. The fix that lets the reader sleep is in place, and with the screen off nothing is redrawn or keeps it awake, but the sleep itself has not been measured.
+
+Known problem: Readest crashed once in the background, in its drawing code. The cause is unknown, and it could not be repeated.
 
 The changes of 26 December 2026 (sleep pictures, Wi-Fi off during sleep, no phone parts, EGL and video fixes, SELinux blocking) were tested as edits to an existing image. The changed build scripts have not been run from start to finish yet.
 
