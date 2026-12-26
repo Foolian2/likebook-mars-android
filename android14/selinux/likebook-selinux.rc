@@ -1,0 +1,8 @@
+# Start in logging mode, then block violations once Android is up. No rule allows switching back, so only a restart does.
+# Off: adb shell setprop persist.debug.likebook.enforce 0, then restart. debug.likebook.enforce=1 tries it until the next restart.
+on post-fs
+    restorecon_recursive /dev/memcg
+on property:sys.boot_completed=1 && property:persist.debug.likebook.enforce=1
+    write /sys/fs/selinux/enforce 1
+on property:sys.boot_completed=1 && property:debug.likebook.enforce=1
+    write /sys/fs/selinux/enforce 1

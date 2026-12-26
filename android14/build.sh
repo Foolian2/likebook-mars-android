@@ -63,7 +63,18 @@ s=open(sys.argv[1]).read(); assert 'android.hardware.health<' not in s
 print(s.replace('</manifest>','    <hal format="hidl">\n        <name>android.hardware.health</name>\n        <transport>hwbinder</transport>\n        <version>2.0</version>\n        <interface>\n            <name>IHealth</name>\n            <instance>default</instance>\n        </interface>\n    </hal>\n</manifest>'),end='')
 P
   over "$P" "$V/manifest.xml"
-  { cat "$V/default.prop"; printf '%s\n' '' '# Android 14 port' ro.config.low_ram=true ro.vendor.build.security_patch=2019-01-05 persist.adb.nonblocking_ffs=false ro.crypto.state=unencrypted; } > "$P"; over "$P" "$V/default.prop"
+  { cat "$V/default.prop"; printf '%s\n' '' '# Android 14 port' ro.config.low_ram=true ro.vendor.build.security_patch=2019-01-05 persist.adb.nonblocking_ffs=false ro.crypto.state=unencrypted persist.debug.likebook.enforce=1; } > "$P"; over "$P" "$V/default.prop"
+  # Boyue's graphics memory driver refuses Android 14's video buffers: hide its video decoders, so apps use Android's own
+  python3 -I - "$V/etc/media_codecs.xml" > "$P" <<'P'
+import re,sys
+s=open(sys.argv[1],encoding='utf8',newline='').read(); s,n=re.subn(r'[ \t]*<MediaCodec name="OMX\.rk\.video_decoder\..*?</MediaCodec>[ \t]*\r?\n','',s,flags=re.S); assert n==8
+sys.stdout.reconfigure(encoding='utf8',newline=''); print(s,end='')
+P
+  over "$P" "$V/etc/media_codecs.xml"
+  # SELinux: our own rules, labels for the half of the graphics driver Boyue left unlabelled, and the switch that starts blocking after start-up
+  { cat "$X/vendor_sepolicy.cil"; echo; cat "$H/selinux/likebook.cil"; } > "$P"; over "$P" "$X/vendor_sepolicy.cil"; put "$H/selinux/likebook-selinux.rc" "$V/etc/init/likebook-selinux.rc" vendor_configs_file
+  { cat "$X/vendor_file_contexts"; printf '\n/dev/memcg(/.*)?    u:object_r:cgroup:s0\n'; for x in hw/gralloc.rk3368 hw/vulkan.rk3368 libdrm libsrv_um libusc libufwriter libIMGegl libglslcompiler libpvrANDROID_WSEGL libPVROCL; do
+    printf '/(vendor|system/vendor)/lib(64)?/%s\\.so    u:object_r:same_process_hal_file:s0\n' "$x"; for l in lib lib64; do [ ! -e "$V/$l/$x.so" ] || label same_process_hal_file "$V/$l/$x.so"; done; done; } > "$P"; over "$P" "$X/vendor_file_contexts"
   x=lib64/hw/android.hardware.graphics.composer@2.1-impl.so; fw patch "$H/patches.json" "$x" "$V/$x" "$P"; over "$P" "$V/$x"
 }
 system & a=$!; vendor & b=$!; wait $a; wait $b

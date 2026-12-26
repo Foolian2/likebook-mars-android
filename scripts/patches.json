@@ -2,9 +2,9 @@
  {
   "image": "vendor",
   "path": "lib64/hw/hwcomposer.rk30board.so",
-  "why": "fixed 17 Hz timer instead of drmWaitVBlank (3 s timeout per frame on e-ink); honour every mode in sys.by.updatemode",
+  "why": "fixed 17 Hz timer instead of drmWaitVBlank (3 s timeout per frame on e-ink); honour every mode in sys.by.updatemode, except while the driver goes to standby or powers off (else it redraws forever and the reader never sleeps)",
   "sha256": "cb2b3d73513d98c3433cf214ffc2ca1ad57e6a6fa4d60d8eb66ef6850cfc237a",
-  "patched": "519348763256adf91e794654ef4e3ca693ef40bcce39cd31ca38678812478915",
+  "patched": "2665b6870f3f2bcd9497d3d53a63efc0c0536d4ecbe98a9357a324bd8917cc82",
   "edits": [
    [
     208904,
@@ -13,8 +13,8 @@
    ],
    [
     327088,
-    "c00300b41f30ff97ff7f01a9e8030032e90300326a4a40f909101f33e1230091e9230129400140b98a39ff971f100031a0f8ff54",
-    "1e000014f503002abf020071b7c29c1a0d010054bf060071c0000054bf3a007180000054080100f008710691155500298d8cff17"
+    "c00300b41f30ff97ff7f01a9e8030032e90300326a4a40f909101f33e1230091e9230129400140b98a39ff971f100031a0f8ff5420020035e82b41a909409952",
+    "1e000014f503002abf3a0071b7029c1a60010054080100f0098d41f9090100b5bf020071cd000054f703152abf0600716000005408710691155500298a8cff17"
    ]
   ]
  },

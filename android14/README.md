@@ -5,7 +5,7 @@ LineageOS 21 (Android 14, security updates of December 2026) on the reader's ori
 > **Read this first**
 > - **Installing erases the reader**, and it was tested on one device only.
 > - **Your data is not encrypted.** Anyone who gets hold of the reader can read it.
-> - SELinux only logs violations (permissive), and startup verification is off. The kernel and drivers are from 2018 and get no security updates.
+> - SELinux blocks violations once Android has started; during start-up it only logs them. Startup verification is off. The kernel and drivers are from 2018 and get no security updates.
 > - The LineageOS image is signed with a public test key. Only install apps you trust.
 > - If you pass your adb key to the build, never share the resulting images.
 
@@ -74,6 +74,8 @@ A small start program ([`start/init.c`](start/init.c)) runs before Android. If A
 | **The screen keeps showing the boot logo while Android runs** | The 8.1 display service reported success for frames it had never prepared. One instruction makes it always prepare |
 | The old graphics driver reports harmless errors, and Android closes the app | Log them and carry on |
 | Video and configuration services are stopped by their system call filters | Write the filters in the old format, and allow calls Android 14's C library makes |
+| MP4 video doesn't play: the video service can't load a system library, and the graphics driver refuses Android 14's video buffers | Add the 8.1 library, and hide Boyue's video decoders so apps use Android's own (720p H.264 decodes at about 40 frames a second). The built-in browser still refuses H.264 |
+| SELinux couldn't block: rules for the added programs and 8.1 drivers were missing, and KOReader's screen stayed black | [`selinux/likebook.cil`](selinux/likebook.cil) adds the rules, and the whole graphics driver is labelled for use by apps. To turn blocking off: `adb shell setprop persist.debug.likebook.enforce 0`, then restart |
 | The equaliser app (AudioFX) crashes in a loop | Leave it out |
 
 The kernel also lacks eBPF, so data usage per app isn't counted.

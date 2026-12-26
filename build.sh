@@ -27,7 +27,14 @@ L=lib64/android.hardware.graphics.composer@2.1.so; fw patch "$P" $L "$W/stock/$L
 if [ -n "$KEY" ]; then sed 's/^persist.sys.usb.config=.*/persist.sys.usb.config=adb/' "$W/ven/build.prop" > "$W/p"; inplace "$W/p" "$W/ven/build.prop"; fi
 cat "$W/ven/default.prop" "$H/vendor/likebook.prop" > "$W/p"; inplace "$W/p" "$W/ven/default.prop"
 cp "$H/vendor/likebook-ink.rc" "$W/ven/etc/init/"; chown 0:0 "$W/ven/etc/init/likebook-ink.rc"; chmod 644 "$W/ven/etc/init/likebook-ink.rc"; label vendor_configs_file "$W/ven/etc/init/likebook-ink.rc"
-D="$W/ven/app/ScreenAndLight"; mkdir -p "$D"; cp "$APK" "$D/ScreenAndLight.apk"; chown -R 0:2000 "$W/ven/app/ScreenAndLight"; chmod 755 "$D"; chmod 644 "$D"/*; for x in "$W/ven/app" "$D" "$D/ScreenAndLight.apk"; do label vendor_app_file "$x"; done
+D="$W/ven/app/ScreenSleepLight"; mkdir -p "$D"; cp "$APK" "$D/ScreenSleepLight.apk"; chown -R 0:2000 "$W/ven/app/ScreenSleepLight"; chmod 755 "$D"; chmod 644 "$D"/*; for x in "$W/ven/app" "$D" "$D/ScreenSleepLight.apk"; do label vendor_app_file "$x"; done
+# no modem: no phone features, no calls or texts
+add(){ cp "$1" "$2"; chown 0:0 "$2"; chmod 644 "$2"; label "$3" "$2"; }; for f in NoPhone.apk eglfix/eglfix32.so eglfix/eglfix64.so; do [ -s "$H/out/$f" ] || { echo "Missing: out/$f (run vendor/nophone/build.sh and vendor/eglfix/build.sh)"; exit 1; }; done
+add "$H/vendor/likebook-nophone.xml" "$W/ven/etc/permissions/likebook-nophone.xml" vendor_configs_file; mkdir -p "$W/ven/overlay"; add "$H/out/NoPhone.apk" "$W/ven/overlay/NoPhone.apk" vendor_overlay_file
+# shared-memory library for the video service: on Android 14 it can't reach the system's copy
+for l in lib lib64; do f=$l/hw/android.hidl.memory@1.0-impl.so; add "$W/stock/$f" "$W/ven/$f" vendor_file; done
+# EGL shim in front of the graphics driver, see vendor/eglfix/eglfix.c
+for b in 32:lib 64:lib64; do D="$W/ven/${b#*:}/egl"; mv "$D/libEGL_POWERVR_ROGUE.so" "$D/libpvr_egl_driver.so"; add "$H/out/eglfix/eglfix${b%%:*}.so" "$D/libEGL_POWERVR_ROGUE.so" same_process_hal_file; done
 sync; umount "$W/sys" "$W/ven" "$W/stock"; for i in s v; do e2fsck -fn "$W/$i.img" >/dev/null 2>&1 || { echo "File system check failed: $i"; exit 1; }; done
 echo '== boot'; fw boot "$W/fw/boot.img" "$W/fw/resource.img" "$OUT" ${KEY:+"$KEY"}
 cp "$W/s.img" "$OUT/system.img" & cp "$W/v.img" "$OUT/vendor.img" & wait; cp "$W/fw/misc.img" "$OUT/misc.img"; (cd "$OUT"; sha256sum system.img vendor.img boot.img resource.img misc.img | tee SHA256SUMS); echo "Done: $OUT"

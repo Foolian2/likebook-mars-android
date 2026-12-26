@@ -24,6 +24,8 @@ Tested on one T80D:
 
 Not tested: Bluetooth connections, sound, SD card, battery life. Not ported: Boyue's own launcher, reader and handwriting service.
 
+The changes of 26 December 2026 (sleep pictures, Wi-Fi off during sleep, no phone parts, EGL and video library) were tested on Android 14 only, as edits to an existing image. The changed build scripts have not been run from start to finish yet.
+
 ## Before you start: security
 
 - The generic LineageOS image is signed with Android's **public test key**, and so is `ScreenAndLight.apk`. Any app signed with that key can get system rights, so only install apps you trust.
@@ -49,6 +51,7 @@ Not tested: Bluetooth connections, sound, SD card, battery life. Not ported: Boy
 ```bash
 ./fetch-tools.sh
 ./screenandlight/build.sh
+./vendor/nophone/build.sh; ./vendor/eglfix/build.sh   # needs: pip install ziglang
 ./koreader/build.sh
 sudo WEBVIEW=tools/webview.apk ./build.sh update-10456.img lineage-17.1-20210808-UNOFFICIAL-treble_arm64_avS.img.xz out/ScreenAndLight.apk ~/.android/adbkey.pub
 ```
@@ -91,7 +94,9 @@ To update later without losing data, use `.\flash\flash.ps1 -Parts vendor` (or `
 |---|---|---|
 | `android.hardware.graphics.composer@2.1.so` | Boyue inserted its own call into the display interface, which shifts four standard calls by one | Move Boyue's call to the end |
 | `hwcomposer.rk30board.so` | Waits for a vblank signal that e-ink never sends, 3 seconds per frame | Use the driver's own 17 Hz timer |
-| `hwcomposer.rk30board.so` | Ignores most values of `sys.by.updatemode` | Accept every refresh mode |
+| `hwcomposer.rk30board.so` | Ignores most values of `sys.by.updatemode` | Accept every refresh mode, but leave the driver's own standby and power-off modes alone (otherwise it redraws forever with the screen off and the reader never sleeps) |
+| `libEGL_POWERVR_ROGUE.so` | Offers no multisampled off-screen setup, so apps made with recent Flutter versions crash at start | A small library in front of the driver asks again without multisampling (`vendor/eglfix`) |
+| Phone parts | The reader has no modem, but Android starts its phone services | Phone features removed (`vendor/likebook-nophone.xml`, `vendor/nophone`) |
 | `libhwui.so` | The old PowerVR driver reports a harmless error, and Android 10 closes the app | Log the error and carry on |
 | `boot`, `resource` | dm-verity rejects a modified system | Remove the `verify` flag from the device tree |
 | `vendor` | Android 10 needs the library version, screen rotation and device name | Add properties, a warm light rule and the ScreenAndLight app |

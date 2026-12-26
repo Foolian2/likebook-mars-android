@@ -1,0 +1,41 @@
+; Likebook Mars: what this port's programs and Boyue's 8.1 drivers need beyond Android 14's own rules
+; Android 10's healthd and adbd, started from the vendor partition
+(allow init vendor_file (file (execute)))
+(allow adbd vendor_file (file (entrypoint read open getattr execute map)))
+(allow adbd vendor_file (dir (read open)))
+; "Screen and light" writes the sleep picture, /data/misc/standby.jpg
+(allow system_app system_data_file (file (create setattr rename unlink)))
+; properties without a label of their own
+(allow zygote vendor_default_prop (file (read open getattr map)))
+(allow audioserver vendor_default_prop (file (read open getattr map)))
+(allow surfaceflinger vendor_default_prop (file (read open getattr map)))
+(allow hal_audio_default vts_status_prop (file (read open getattr map)))
+(allow mediacodec aac_drc_prop (file (read open getattr map)))
+; 8.1 audio driver answers through the audio server's pipe
+(allow hal_audio_default audioserver (fifo_file (write)))
+; the 2017 binder driver doesn't name the caller, so servicemanager looks it up by process
+(allow servicemanager domain (dir (search)))
+(allow servicemanager domain (file (read open)))
+(allow servicemanager domain (process (getattr)))
+(allow keystore domain (dir (search)))
+(allow keystore domain (file (read open)))
+(allow keystore domain (process (getattr)))
+; USB cable name, start-up statistics, compressed swap
+(allow system_server sysfs (file (read open getattr)))
+(allow bootstat metadata_file (dir (search read open write add_name remove_name)))
+(allow bootstat metadata_file (file (create read write open getattr setattr unlink)))
+(allow gsid metadata_file (dir (search read open)))
+(allow toolbox zram_device (blk_file (ioctl)))
+(allow system_suspend shell (fd (use)))
+(allow system_suspend shell (fifo_file (write)))
+(allow shell system_suspend (binder (call transfer)))
+; the start watchdog (android14/start/init.c) must see /cache/a14-started, or it restarts the reader after 15 minutes
+(allow kernel cache_file (dir (search read open write add_name remove_name)))
+(allow kernel cache_file (file (create read write open getattr setattr unlink)))
+(allow kernel rootfs (chr_file (write)))
+(allow kernel self (capability (dac_override dac_read_search sys_admin sys_boot)))
+(allow kernel self (system (syslog_read)))
+(allow init cache_file (file (create write open getattr setattr)))
+(allow init cache_file (dir (search write add_name)))
+(allow init device (dir (relabelfrom)))
+(allow init cgroup (dir (relabelto)))
