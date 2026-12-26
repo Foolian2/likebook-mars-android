@@ -5,7 +5,7 @@ LineageOS 21 (Android 14, security updates of December 2026) on the reader's ori
 > **Read this first**
 > - **Installing erases the reader**, and it was tested on one device only.
 > - **Your data is not encrypted.** Anyone who gets hold of the reader can read it.
-> - SELinux blocks violations once Android has started; during start-up it only logs them. Startup verification is off. The kernel and drivers are from 2018 and get no security updates.
+> - SELinux blocks violations once Android has started; during start-up it only logs them. Startup verification is off. The kernel (4.4.103, built in October 2020) and Boyue's Android 8.1 drivers get no security updates.
 > - The LineageOS image is signed with a public test key. Only install apps you trust.
 > - If you pass your adb key to the build, never share the resulting images.
 
@@ -14,6 +14,8 @@ LineageOS 21 (Android 14, security updates of December 2026) on the reader's ori
 Tested on one T80D: starting, screen, touch, white and warm light, sleep and wake, Wi-Fi, KOReader, Readest (web engine 159), files, browser. Bluetooth switches on, and Android sees the speaker.
 
 Not tested: Bluetooth connections, SD card, long battery life, going back to Android 10 from here.
+
+The changes of 26 December 2026 (sleep pictures, Wi-Fi off during sleep, no phone parts, EGL and video fixes, SELinux blocking) were tested as edits to an existing image. The changed build scripts have not been run from start to finish yet.
 
 Memory: with KOReader, Readest, the browser, the file manager and the settings open, about 590 MB of 2 GB were still available. Android runs in its low-memory mode (`ro.config.low_ram`), so background apps may reload.
 
