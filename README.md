@@ -72,6 +72,19 @@ If adb can't reach the reader, put it into loader mode by hand: leave the cable 
 
 The script only writes the partitions it knows and reads each one back. It never touches the bootloader or the `wbf` partition, which holds your screen's factory calibration.
 
+### Linux
+
+With `rkdeveloptool` and `python3` installed (the script only uses the standard library), put the reader into loader mode (`adb reboot loader`, or the pin hole) and run from the repository root:
+
+```bash
+sudo apt-get install -y rkdeveloptool adb   # Debian/Ubuntu
+sudo ./flash/flash-linux.py --check
+sudo ./flash/flash-linux.py --wipe                        # Android 10 images in out/
+sudo ./flash/flash-linux.py --dir out/android14 --wipe    # Android 14 images
+```
+
+For later updates, pass `--parts vendor` (or `system,boot,resource`) with the same `--dir`. Run with `--help` for all options; the script checks `SHA256SUMS`, verifies every written partition by reading it back, and never touches the bootloader or `wbf`.
+
 After the first start:
 
 ```powershell
