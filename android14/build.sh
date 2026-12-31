@@ -43,7 +43,7 @@ system(){
   f=$D/bin/rw-system.sh; x='if ! getprop ro.vendor.build.fingerprint |grep samsung/;then'; [ "$(grep -cF "$x" "$f")" = 1 ]; python3 -I -c 'import sys; print(open(sys.argv[1]).read().replace(sys.argv[2],"if false; then # no resize or writable system: the image fills the partition"),end="")' "$f" "$x" > "$P"; sh -n "$P"; over "$P" "$f"
   # keystore: the old binder driver does not name the caller, so look it up
   cp "$N/bin/keystore2" "$P"; patchelf --add-needed libsidfix.so "$P"; over "$P" "$D/bin/keystore2"; cp "$NAT/libsidfix.so" "$D/lib64/"; like "$N/lib64/libbinder_ndk.so" "$D/lib64/libsidfix.so"
-  df -m "$W/s" | awk 'END{print "system:",$4,"MB free"}'
+  python3 -I -c 'import os,sys; s=os.statvfs(sys.argv[1]); print("system:", s.f_bavail*s.f_frsize//(1024*1024), "MB free")' "$W/s"
 }
 vendor(){
   local V=$W/v P=$W/p.v X=$W/v/etc/selinux x f c; e2fsck -fy "$W/v.img" >/dev/null 2>&1 || [ $? -le 1 ]; mount -o loop "$W/v.img" "$V"
