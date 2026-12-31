@@ -19,6 +19,7 @@
   "chown bluetooth bluetooth /data/misc/bluetooth",
   ["init.connectivity.rc", 0, 9],
   ["init.connectivity.rc", 10, 42],
+  "interface android.hardware.wifi.supplicant@1.0::ISupplicant default",
   ["init.rk30board.rc", 8, 2],
   ["init.rk30board.rc", 12, 1],
   ["init.rk30board.rc", 19, 1],
